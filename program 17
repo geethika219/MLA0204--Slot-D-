@@ -1,0 +1,50 @@
+
+# Mobile Price Prediction using Random Forest
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+# Load dataset
+url = "https://raw.githubusercontent.com/ashishpatel26/Mobile-Price-Classification/master/train.csv"
+data = pd.read_csv(url)
+
+# Display dataset
+print("Dataset:")
+print(data.head())
+
+# Separate input and output
+X = data.drop("price_range", axis=1)
+y = data["price_range"]
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Create model
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+
+# Train model
+model.fit(X_train, y_train)
+
+# Prediction
+y_pred = model.predict(X_test)
+
+# Accuracy
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+# Classification report
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Predict price range for a new mobile
+new_mobile = pd.DataFrame([[
+    1500, 1, 1, 0, 1, 0, 7, 1, 0, 1, 1, 0,
+    500, 1000, 1500, 16, 2, 8, 1, 1
+]], columns=X.columns)
+
+prediction = model.predict(new_mobile)
+
+print("\nPredicted Mobile Price Range:", prediction[0])
